@@ -17,3 +17,4 @@ local.properties
 *.md
 /.idea/
 .kotlin/
+/.claude/settings.local.json

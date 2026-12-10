@@ -1,6 +1,11 @@
-package com.droid.freetunnel.ui.screens
+package com.droid.freetunnel.feature.servers.ui
 
-import com.droid.freetunnel.core.designsystem.ServerRow
+import androidx.compose.ui.tooling.preview.Preview
+import com.droid.freetunnel.core.designsystem.theme.FreeTunnelTheme
+import com.droid.freetunnel.core.model.sampleServers
+import com.droid.freetunnel.feature.servers.viewmodel.ServersUiEvent
+import com.droid.freetunnel.feature.servers.viewmodel.ServersUiState
+import com.droid.freetunnel.core.designsystem.components.ServerRow
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,17 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.droid.freetunnel.data.Server
-import com.droid.freetunnel.ui.ServersUi
 import com.droid.freetunnel.core.designsystem.theme.OG
 
 @Composable
 fun ServersScreen(
-    ui: ServersUi,
-    onSearch: (String) -> Unit,
-    onSelect: (Server) -> Unit,
+    ui: ServersUiState,
+    onEvent: (ServersUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val onSearch = { query: String -> onEvent(ServersUiEvent.Search(query)) }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
             value = ui.query, onValueChange = onSearch,
@@ -47,7 +50,13 @@ fun ServersScreen(
             ui.error != null && ui.servers.isEmpty() -> Text(ui.error, color = OG.Danger)
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
-            items(ui.filtered, key = { it.hostName + it.ip }) { s -> ServerRow(s, onClick = { onSelect(s) }) }
+            items(ui.filtered, key = { it.hostName + it.ip }) { s -> ServerRow(s, onClick = { onEvent(ServersUiEvent.Select(s)) }) }
         }
     }
+}
+
+@Preview(widthDp = 360, heightDp = 640)
+@Composable
+private fun ServersScreenPreview() {
+    FreeTunnelTheme { ServersScreen(ServersUiState(servers = sampleServers), {}) }
 }

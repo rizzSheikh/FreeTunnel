@@ -1,39 +1,40 @@
-package com.droid.freetunnel.ui.screens
+package com.droid.freetunnel.feature.home.ui
 
-import com.droid.freetunnel.core.designsystem.PowerButton
-import com.droid.freetunnel.core.designsystem.PrimaryButton
-import com.droid.freetunnel.core.designsystem.SectionLabel
-import com.droid.freetunnel.core.designsystem.ServerRow
-import androidx.compose.foundation.background
+import androidx.compose.ui.tooling.preview.Preview
+import com.droid.freetunnel.core.designsystem.theme.FreeTunnelTheme
+import com.droid.freetunnel.core.model.sampleServers
+import com.droid.freetunnel.feature.home.viewmodel.HomeUiEvent
+import com.droid.freetunnel.feature.home.viewmodel.HomeUiState
+import com.droid.freetunnel.core.designsystem.components.PowerButton
+import com.droid.freetunnel.core.designsystem.components.PrimaryButton
+import com.droid.freetunnel.core.designsystem.components.SectionLabel
+import com.droid.freetunnel.core.designsystem.components.ServerRow
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
-import com.droid.freetunnel.ui.ServersUi
+import com.droid.freetunnel.feature.home.ui.components.ElapsedTimer
+import com.droid.freetunnel.feature.home.ui.components.Stat
 import com.droid.freetunnel.core.designsystem.theme.OG
-import com.droid.freetunnel.vpn.Traffic
 import com.droid.freetunnel.vpn.VpnState
 
 @Composable
 fun HomeScreen(
-    ui: ServersUi,
-    state: VpnState,
-    traffic: Traffic,
-    onConnect: () -> Unit,
-    onDisconnect: () -> Unit,
+    ui: HomeUiState,
+    onEvent: (HomeUiEvent) -> Unit,
     onPickServer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val state = ui.vpn
     val connected = state is VpnState.Connected
     val connecting = state is VpnState.Connecting
+    val onConnect = { onEvent(HomeUiEvent.Connect) }
+    val onDisconnect = { onEvent(HomeUiEvent.Disconnect) }
 
     Column(
         modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -59,8 +60,8 @@ fun HomeScreen(
 
         if (connected) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat("Download", traffic.downBps, Modifier.weight(1f))
-                Stat("Upload", traffic.upBps, Modifier.weight(1f))
+                Stat("Download", ui.traffic.downBps, Modifier.weight(1f))
+                Stat("Upload", ui.traffic.upBps, Modifier.weight(1f))
             }
         } else {
             Text(if (connecting) "Tap to cancel" else "Tap to connect", color = OG.TextMuted, fontSize = 14.sp)
@@ -68,11 +69,12 @@ fun HomeScreen(
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!connected) SectionLabel("Selected server")
+            val selected = ui.selected
             when {
-                ui.selected != null -> ServerRow(
-                    ui.selected,
-                    title = if (ui.selected == ui.servers.firstOrNull()) "${ui.selected.countryLong} · Fastest" else ui.selected.countryLong,
-                    subtitle = if (connected) "New IP: ${ui.selected.ip}" else ui.selected.displayHost,
+                selected != null -> ServerRow(
+                    selected,
+                    title = if (ui.isFastest) "${selected.countryLong} · Fastest" else selected.countryLong,
+                    subtitle = if (connected) "New IP: ${selected.ip}" else selected.displayHost,
                     onClick = if (connected) null else onPickServer,
                 )
                 ui.loading -> Box(Modifier.fillMaxWidth().height(72.dp), Alignment.Center) { CircularProgressIndicator() }
@@ -85,18 +87,8 @@ fun HomeScreen(
     }
 }
 
+@Preview(widthDp = 360, heightDp = 640)
 @Composable
-private fun ElapsedTimer(since: Long) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(since) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
-    val s = ((now - since) / 1000).coerceAtLeast(0)
-    Text("%02d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60), color = OG.TextMuted, fontSize = 13.sp)
-}
-
-@Composable
-private fun Stat(label: String, bps: Long, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(OG.Surface).padding(14.dp)) {
-        Text(label, color = OG.TextMuted, fontSize = 12.sp)
-        Text("%.1f Mbps".format(bps / 1_000_000.0), color = OG.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-    }
+private fun HomeScreenPreview() {
+    FreeTunnelTheme { HomeScreen(HomeUiState(selected = sampleServers.first(), isFastest = true), {}, {}) }
 }

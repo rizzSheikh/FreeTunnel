@@ -1,0 +1,102 @@
+package com.droid.freetunnel.navigation
+
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navOptions
+import com.droid.freetunnel.core.datastore.AppPreferences
+import com.droid.freetunnel.core.designsystem.theme.OG
+import com.droid.freetunnel.feature.home.navigation.HomeDestination
+import com.droid.freetunnel.feature.home.navigation.homeDestination
+import com.droid.freetunnel.feature.home.navigation.navigateToHome
+import com.droid.freetunnel.feature.onboarding.navigation.OnboardingDestination
+import com.droid.freetunnel.feature.onboarding.navigation.onboardingDestination
+import com.droid.freetunnel.feature.servers.navigation.ServersDestination
+import com.droid.freetunnel.feature.servers.navigation.navigateToServers
+import com.droid.freetunnel.feature.servers.navigation.serversDestination
+import com.droid.freetunnel.feature.settings.navigation.SettingsDestination
+import com.droid.freetunnel.feature.settings.navigation.navigateToSettings
+import com.droid.freetunnel.feature.settings.navigation.settingsDestination
+import org.koin.compose.koinInject
+
+private enum class Tab(val label: String, val title: String, val icon: ImageVector, val destination: Any) {
+    Connect("Connect", "FreeTunnel", Icons.Outlined.Shield, HomeDestination),
+    Servers("Servers", "Servers", Icons.Outlined.Public, ServersDestination),
+    Settings("Settings", "Settings", Icons.Outlined.Settings, SettingsDestination),
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()) {
+    val preferences = koinInject<AppPreferences>()
+    val start: Any = remember { if (preferences.onboardingAccepted.value) HomeDestination else OnboardingDestination }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    // Null on onboarding, which has no top or bottom bar.
+    val current = Tab.entries.find { backStackEntry?.destination?.hasRoute(it.destination::class) == true }
+
+    Scaffold(
+        containerColor = OG.Bg,
+        topBar = {
+            if (current != null) TopAppBar(
+                title = { Text(current.title, fontWeight = FontWeight.SemiBold) },
+                actions = {
+                    if (current == Tab.Servers) IconButton(onClick = {}) /* no-op until real data */ {
+                        Icon(Icons.Filled.Refresh, "Refresh servers")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = OG.Bg),
+            )
+        },
+        bottomBar = {
+            if (current != null) NavigationBar(containerColor = OG.Surface) {
+                Tab.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab == current,
+                        onClick = { navController.openTab(tab) },
+                        icon = { Icon(tab.icon, null) },
+                        label = { Text(tab.label) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(navController, startDestination = start, Modifier.padding(padding).consumeWindowInsets(padding)) {
+            onboardingDestination(onAccepted = {
+                navController.navigateToHome(navOptions { popUpTo<OnboardingDestination> { inclusive = true } })
+            })
+            homeDestination(onPickServer = { navController.openTab(Tab.Servers) })
+            serversDestination(onServerSelected = { navController.openTab(Tab.Connect) })
+            settingsDestination()
+        }
+    }
+}
+
+/** Keeps one copy of each tab, and Back from any tab returns to Home. */
+private fun NavHostController.openTab(tab: Tab) {
+    val options = navOptions {
+        popUpTo<HomeDestination> { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+    when (tab) {
+        Tab.Connect -> navigateToHome(options)
+        Tab.Servers -> navigateToServers(options)
+        Tab.Settings -> navigateToSettings(options)
+    }
+}

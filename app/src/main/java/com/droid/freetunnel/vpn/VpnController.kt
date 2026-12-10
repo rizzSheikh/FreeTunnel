@@ -1,6 +1,6 @@
 package com.droid.freetunnel.vpn
 
-import com.droid.freetunnel.data.Server
+import com.droid.freetunnel.core.model.Server
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

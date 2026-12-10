@@ -1,11 +1,16 @@
 package com.droid.freetunnel
 
 import android.app.Application
-import com.droid.freetunnel.data.ServerRepository
-import com.droid.freetunnel.vpn.VpnController
+import com.droid.freetunnel.di.appModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
-/** Tiny manual DI container — no framework needed at this size. */
 class FreeTunnelApp : Application() {
-    val repository by lazy { ServerRepository() }
-    val vpn by lazy { VpnController() }
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            androidContext(this@FreeTunnelApp)
+            modules(appModule)
+        }
+    }
 }

@@ -4,5 +4,3 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
-# Keep the OpenVPN engine classes (used through AIDL and reflection)
--keep class de.blinkt.openvpn.** { *; }

@@ -24,10 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "FreeTunnel"
 include(":app")
-
-// OpenVPN engine: git submodule of schwabe/ics-openvpn (see docs/OPENVPN_SETUP.md).
-// Included only once it has been cloned, so the project still syncs before that.
-if (file("openvpn/main").exists()) {
-    include(":openvpn")
-    project(":openvpn").projectDir = file("openvpn/main")
-}

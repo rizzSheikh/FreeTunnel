@@ -29,9 +29,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- The VpnService (de.blinkt.openvpn.core.OpenVPNService) comes from the
-             ics-openvpn library manifest and is merged in automatically. -->
     </application>
 
 </manifest>

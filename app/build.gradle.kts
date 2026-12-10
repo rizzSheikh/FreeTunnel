@@ -38,11 +38,6 @@ android {
 }
 
 dependencies {
-    // OpenVPN engine (ics-openvpn). Clone it first: see docs/OPENVPN_SETUP.md
-    if (rootProject.findProject(":openvpn") != null) {
-        implementation(project(":openvpn"))
-    }
-
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

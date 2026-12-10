@@ -1,14 +1,11 @@
 package com.droid.freetunnel
 
 import android.content.Context
-import android.net.VpnService
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -63,15 +60,6 @@ class MainActivity : ComponentActivity() {
                 val traffic by vm.vpn.traffic.collectAsStateWithLifecycle()
                 var tab by rememberSaveable { mutableStateOf(Tab.Connect) }
 
-                // Android requires the user to approve VPN access once.
-                val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                    if (it.resultCode == RESULT_OK) vm.connectSelected()
-                }
-                val connect = {
-                    val intent = VpnService.prepare(this)
-                    if (intent != null) vpnPermission.launch(intent) else vm.connectSelected()
-                }
-
                 Scaffold(
                     containerColor = OG.Bg,
                     topBar = {
@@ -105,7 +93,7 @@ class MainActivity : ComponentActivity() {
                 ) { padding ->
                     val m = Modifier.padding(padding)
                     when (tab) {
-                        Tab.Connect -> HomeScreen(ui, state, traffic, connect, vm::disconnect, { tab = Tab.Servers }, m)
+                        Tab.Connect -> HomeScreen(ui, state, traffic, { vm.connectSelected() }, vm::disconnect, { tab = Tab.Servers }, m)
                         Tab.Servers -> ServersScreen(ui, vm::search, { vm.select(it); tab = Tab.Connect }, m)
                         Tab.Settings -> SettingsScreen(m)
                     }

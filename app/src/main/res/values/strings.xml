@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">FreeTunnel</string>
+
+    <string name="onboarding_title">Free VPN, honestly explained</string>
+    <string name="onboarding_intro">FreeTunnel connects you to public relay servers run by volunteers through the VPN Gate academic project (University of Tsukuba).</string>
+    <string name="onboarding_free_title">Free, no account</string>
+    <string name="onboarding_free_body">No sign-up, ads or tracking in this app.</string>
+    <string name="onboarding_logs_title">Volunteer servers keep logs</string>
+    <string name="onboarding_logs_body">Most servers log connections for about 2 weeks. Not for anonymity.</string>
+    <string name="onboarding_source_title">Open source</string>
+    <string name="onboarding_source_body">Read the code on GitHub. Licensed GPL.</string>
+    <string name="onboarding_accept">I understand, continue</string>
+    <string name="onboarding_vpn_note">Android will ask you to allow a VPN connection.</string>
+</resources>

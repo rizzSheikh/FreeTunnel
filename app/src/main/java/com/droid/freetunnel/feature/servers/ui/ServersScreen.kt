@@ -7,7 +7,9 @@ import com.droid.freetunnel.feature.servers.viewmodel.ServersUiEvent
 import com.droid.freetunnel.feature.servers.viewmodel.ServersUiState
 import com.droid.freetunnel.core.designsystem.components.ServerRow
 import android.text.format.DateUtils
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +38,7 @@ fun ServersScreen(
             singleLine = true, shape = RoundedCornerShape(14.dp),
         )
         val countries = ui.servers.map { it.countryLong }.distinct().take(6)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = ui.query.isBlank(), onClick = { onSearch("") }, label = { Text("Fastest") })
             countries.take(3).forEach { c ->
                 FilterChip(selected = ui.query == c, onClick = { onSearch(c) }, label = { Text(c) })

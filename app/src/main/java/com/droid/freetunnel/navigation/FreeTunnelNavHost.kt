@@ -1,6 +1,14 @@
 package com.droid.freetunnel.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.unit.dp
+import com.droid.freetunnel.core.designsystem.components.NavItem
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -64,14 +72,13 @@ fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()
             )
         },
         bottomBar = {
-            if (current != null) NavigationBar(containerColor = OG.Surface) {
+            if (current != null) Row(
+                Modifier.fillMaxWidth().background(OG.Surface).navigationBarsPadding().padding(vertical = 6.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
                 Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == current,
-                        onClick = { navController.openTab(tab) },
-                        icon = { Icon(tab.icon, null) },
-                        label = { Text(tab.label) },
-                    )
+                    NavItem(tab.icon, tab.label, active = tab == current, onClick = { navController.openTab(tab) })
                 }
             }
         },

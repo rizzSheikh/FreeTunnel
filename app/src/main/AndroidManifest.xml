@@ -29,6 +29,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The VPN engine opens this class name when its notification is tapped. -->
+        <activity-alias
+            android:name=".activities.MainActivity"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
     </application>
 
 </manifest>

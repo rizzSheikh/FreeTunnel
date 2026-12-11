@@ -14,6 +14,8 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.droid.freetunnel.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,10 +34,14 @@ fun SettingsScreen(state: SettingsUiState, onEvent: (SettingsUiEvent) -> Unit, m
         SurfaceCard(Modifier.padding(vertical = 4.dp)) {
             LinkRow(Icons.Outlined.Info, "Privacy & server logs") { onEvent(SettingsUiEvent.OpenPrivacy) }
             LinkRow(Icons.Outlined.Code, "Source code", "GitHub") { onEvent(SettingsUiEvent.OpenSourceCode) }
-            LinkRow(Icons.Outlined.Public, "Servers by VPN Gate", "vpngate.net") { onEvent(SettingsUiEvent.OpenVpnGate) }
+            LinkRow(
+                Icons.Outlined.Public,
+                stringResource(R.string.server_source_label),
+                stringResource(R.string.server_source_site),
+            ) { onEvent(SettingsUiEvent.OpenServerSource) }
         }
         Text(
-            "FreeTunnel v${state.version} · GPL-licensed · Not affiliated with VPN Gate",
+            stringResource(R.string.settings_footer, state.version),
             color = OG.TextMuted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }

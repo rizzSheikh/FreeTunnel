@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.droid.freetunnel"
-        minSdk = 26 // VpnGateCsvParser uses java.util.Base64
+        minSdk = 26 // :vpn-provider uses java.util.Base64
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
@@ -35,9 +35,15 @@ android {
     buildFeatures {
         compose = true
     }
+    packaging {
+        // The engine runs OpenVPN as an executable, so native libraries must be extracted on install.
+        jniLibs.useLegacyPackaging = true
+    }
 }
 
 dependencies {
+    implementation(project(":vpn-provider"))
+    implementation(project(":openvpn"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -66,6 +72,7 @@ dependencies {
     testImplementation(libs.koin.test)
     testImplementation(libs.koin.test.junit4)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

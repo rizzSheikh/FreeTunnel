@@ -11,4 +11,18 @@
     <string name="onboarding_source_body">Read the code on GitHub. Licensed GPL.</string>
     <string name="onboarding_accept">I understand, continue</string>
     <string name="onboarding_vpn_note">Android will ask you to allow a VPN connection.</string>
+
+    <string name="servers_refresh">Refresh servers</string>
+    <string name="servers_none">No servers found.</string>
+    <string name="servers_load_failed">Couldn\'t load servers: %1$s</string>
+    <string name="servers_load_failed_retry">Couldn\'t load servers: %1$s. Tap to retry.</string>
+    <string name="retry">Retry</string>
+
+    <string name="server_source_label">Servers by VPN Gate</string>
+    <string name="server_source_site">vpngate.net</string>
+    <string name="server_source_url" translatable="false">https://www.vpngate.net/en/</string>
+    <string name="settings_footer">FreeTunnel v%1$s · GPL-licensed · Not affiliated with VPN Gate</string>
+
+    <string name="vpn_failed">Couldn\'t connect. Try another server.</string>
+    <string name="vpn_bad_config">This server\'s configuration is not usable. Try another one.</string>
 </resources>

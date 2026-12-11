@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.droid.freetunnel.R
 import com.droid.freetunnel.feature.settings.ui.SettingsScreen
 import com.droid.freetunnel.feature.settings.viewmodel.SettingsUiEvent
 import com.droid.freetunnel.feature.settings.viewmodel.SettingsViewModel
@@ -30,7 +31,7 @@ fun SettingsRoute(modifier: Modifier = Modifier, viewModel: SettingsViewModel = 
                 SettingsUiEvent.OpenVpnSettings -> ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
                 SettingsUiEvent.OpenPrivacy -> open(PRIVACY_URL)
                 SettingsUiEvent.OpenSourceCode -> open(REPO_URL)
-                SettingsUiEvent.OpenVpnGate -> open("https://www.vpngate.net/en/")
+                SettingsUiEvent.OpenServerSource -> open(ctx.getString(R.string.server_source_url))
             }
         },
         modifier,

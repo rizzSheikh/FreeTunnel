@@ -2,7 +2,10 @@ package com.droid.freetunnel.feature.home.ui
 
 import androidx.compose.ui.tooling.preview.Preview
 import com.droid.freetunnel.core.designsystem.theme.FreeTunnelTheme
-import com.droid.freetunnel.core.model.sampleServers
+import com.droid.freetunnel.provider.Server
+import com.droid.freetunnel.R
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
 import com.droid.freetunnel.feature.home.viewmodel.HomeUiEvent
 import com.droid.freetunnel.feature.home.viewmodel.HomeUiState
 import com.droid.freetunnel.core.designsystem.components.PowerButton
@@ -21,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.droid.freetunnel.feature.home.ui.components.ElapsedTimer
 import com.droid.freetunnel.feature.home.ui.components.Stat
 import com.droid.freetunnel.core.designsystem.theme.OG
-import com.droid.freetunnel.vpn.VpnState
+import com.droid.freetunnel.core.vpn.VpnState
 
 @Composable
 fun HomeScreen(
@@ -73,12 +76,17 @@ fun HomeScreen(
             when {
                 selected != null -> ServerRow(
                     selected,
-                    title = if (ui.isFastest) "${selected.countryLong} · Fastest" else selected.countryLong,
-                    subtitle = if (connected) "New IP: ${selected.ip}" else selected.displayHost,
+                    title = if (ui.isFastest) "${selected.countryName} · Fastest" else selected.countryName,
+                    subtitle = if (connected) "New IP: ${selected.ip}" else selected.host,
                     onClick = if (connected) null else onPickServer,
                 )
                 ui.loading -> Box(Modifier.fillMaxWidth().height(72.dp), Alignment.Center) { CircularProgressIndicator() }
-                ui.error != null -> Text("Couldn't load servers: ${ui.error}", color = OG.Danger, fontSize = 13.sp)
+                ui.error != null -> Text(
+                    stringResource(R.string.servers_load_failed_retry, ui.error),
+                    color = OG.Danger, fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth().clickable { onEvent(HomeUiEvent.Retry) }.padding(vertical = 14.dp),
+                )
+                else -> Text(stringResource(R.string.servers_none), color = OG.TextMuted, fontSize = 13.sp)
             }
         }
 
@@ -90,5 +98,10 @@ fun HomeScreen(
 @Preview(widthDp = 360, heightDp = 640)
 @Composable
 private fun HomeScreenPreview() {
-    FreeTunnelTheme { HomeScreen(HomeUiState(selected = sampleServers.first(), isFastest = true), {}, {}) }
+    FreeTunnelTheme { HomeScreen(HomeUiState(selected = previewServer, isFastest = true), {}, {}) }
 }
+
+private val previewServer = Server(
+    host = "jp-01.example.net", ip = "203.0.113.10", pingMs = 24,
+    countryName = "Japan", countryCode = "JP", openVpnConfig = "",
+)

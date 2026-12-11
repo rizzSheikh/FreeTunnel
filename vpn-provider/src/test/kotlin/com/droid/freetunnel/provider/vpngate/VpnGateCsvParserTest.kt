@@ -1,8 +1,7 @@
-package com.droid.freetunnel.data
+package com.droid.freetunnel.provider.vpngate
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Base64
 
@@ -24,11 +23,9 @@ class VpnGateCsvParserTest {
         val servers = VpnGateCsvParser.parse(csv)
         assertEquals(2, servers.size)
         val jp = servers[0]
-        assertEquals("public-vpn-198", jp.hostName)
-        assertEquals("JP", jp.countryShort)
+        assertEquals("public-vpn-198.opengw.net", jp.host)
+        assertEquals("JP", jp.countryCode)
         assertEquals(22, jp.pingMs)
-        assertEquals("2weeks", jp.logType)
-        assertTrue(jp.isUdp)
         assertEquals(ovpn, jp.openVpnConfig)
     }
 

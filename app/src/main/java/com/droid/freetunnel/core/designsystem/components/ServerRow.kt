@@ -20,15 +20,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.droid.freetunnel.core.designsystem.theme.FreeTunnelTheme
 import com.droid.freetunnel.core.designsystem.theme.OG
-import com.droid.freetunnel.core.model.Server
-import com.droid.freetunnel.core.model.sampleServers
+import com.droid.freetunnel.provider.Server
 
 @Composable
 fun ServerRow(
     server: Server,
     modifier: Modifier = Modifier,
-    title: String = server.countryLong,
-    subtitle: String = server.displayHost,
+    title: String = server.countryName,
+    subtitle: String = server.host,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
@@ -44,7 +43,7 @@ fun ServerRow(
         Box(
             Modifier.size(40.dp).clip(CircleShape).background(OG.Surface2),
             contentAlignment = Alignment.Center,
-        ) { Text(server.countryShort, color = OG.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+        ) { Text(server.countryCode, color = OG.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
         Column(Modifier.weight(1f)) {
             Text(title, color = OG.Text, fontWeight = FontWeight.Medium, fontSize = 16.sp)
             Text(subtitle, color = OG.TextMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -63,5 +62,10 @@ fun ServerRow(
 @Preview(widthDp = 360)
 @Composable
 private fun ServerRowPreview() {
-    FreeTunnelTheme { ServerRow(sampleServers.first(), onClick = {}) }
+    FreeTunnelTheme { ServerRow(previewServer, onClick = {}) }
 }
+
+private val previewServer = Server(
+    host = "jp-01.example.net", ip = "203.0.113.10", pingMs = 24,
+    countryName = "Japan", countryCode = "JP", openVpnConfig = "",
+)

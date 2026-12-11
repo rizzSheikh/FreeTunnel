@@ -1,5 +1,6 @@
-package com.droid.freetunnel.data
+package com.droid.freetunnel.provider.vpngate
 
+import com.droid.freetunnel.provider.Server
 import java.util.Base64
 
 /**
@@ -17,7 +18,7 @@ import java.util.Base64
  *
  * Pure Kotlin, no Android dependencies, so it is unit-testable on the JVM.
  */
-object VpnGateCsvParser {
+internal object VpnGateCsvParser {
 
     fun parse(csv: String): List<Server> =
         csv.lineSequence()
@@ -33,15 +34,12 @@ object VpnGateCsvParser {
         if (!config.contains("remote ")) return null
 
         return Server(
-            hostName = cols[0],
+            // VPN Gate host names resolve under opengw.net.
+            host = "${cols[0]}.opengw.net",
             ip = cols[1],
-            score = cols[2].toLongOrNull() ?: 0,
             pingMs = cols[3].toIntOrNull(),
-            speedBps = cols[4].toLongOrNull() ?: 0,
-            countryLong = cols[5],
-            countryShort = cols[6],
-            sessions = cols[7].toIntOrNull() ?: 0,
-            logType = cols[11],
+            countryName = cols[5],
+            countryCode = cols[6],
             openVpnConfig = config,
         )
     }

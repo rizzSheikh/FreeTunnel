@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import com.droid.freetunnel.core.designsystem.components.NavItem
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -36,6 +35,7 @@ import com.droid.freetunnel.feature.home.navigation.navigateToHome
 import com.droid.freetunnel.feature.onboarding.navigation.OnboardingDestination
 import com.droid.freetunnel.feature.onboarding.navigation.onboardingDestination
 import com.droid.freetunnel.feature.servers.navigation.ServersDestination
+import com.droid.freetunnel.feature.servers.navigation.ServersRefreshAction
 import com.droid.freetunnel.feature.servers.navigation.navigateToServers
 import com.droid.freetunnel.feature.servers.navigation.serversDestination
 import com.droid.freetunnel.feature.settings.navigation.SettingsDestination
@@ -64,9 +64,8 @@ fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()
             if (current != null) TopAppBar(
                 title = { Text(current.title, fontWeight = FontWeight.SemiBold) },
                 actions = {
-                    if (current == Tab.Servers) IconButton(onClick = {}) /* no-op until real data */ {
-                        Icon(Icons.Filled.Refresh, "Refresh servers")
-                    }
+                    val entry = backStackEntry
+                    if (current == Tab.Servers && entry != null) ServersRefreshAction(entry)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = OG.Bg),
             )

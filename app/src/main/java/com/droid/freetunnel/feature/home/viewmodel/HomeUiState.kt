@@ -1,8 +1,8 @@
 package com.droid.freetunnel.feature.home.viewmodel
 
-import com.droid.freetunnel.core.model.Server
-import com.droid.freetunnel.vpn.Traffic
-import com.droid.freetunnel.vpn.VpnState
+import com.droid.freetunnel.provider.Server
+import com.droid.freetunnel.core.vpn.Traffic
+import com.droid.freetunnel.core.vpn.VpnState
 
 data class HomeUiState(
     val vpn: VpnState = VpnState.Disconnected,

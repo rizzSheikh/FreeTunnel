@@ -5,5 +5,5 @@ sealed interface SettingsUiEvent {
     data object OpenVpnSettings : SettingsUiEvent
     data object OpenPrivacy : SettingsUiEvent
     data object OpenSourceCode : SettingsUiEvent
-    data object OpenVpnGate : SettingsUiEvent
+    data object OpenServerSource : SettingsUiEvent
 }

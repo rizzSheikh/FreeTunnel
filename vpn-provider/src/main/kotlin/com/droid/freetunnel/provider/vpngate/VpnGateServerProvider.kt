@@ -2,43 +2,21 @@ package com.droid.freetunnel.provider.vpngate
 
 import com.droid.freetunnel.provider.Server
 import com.droid.freetunnel.provider.ServerProvider
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.isSuccess
 import java.io.IOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 
 /** Servers of the VPN Gate academic project (University of Tsukuba). */
-class VpnGateServerProvider(private val client: OkHttpClient) : ServerProvider {
+class VpnGateServerProvider(private val client: HttpClient) : ServerProvider {
 
-    // shortcut: cancelling the caller doesn't cancel the HTTP call (it ends at the client's timeouts);
-    // switch to suspendCancellableCoroutine if this module ever depends on kotlinx-coroutines.
-    override suspend fun fetchServers(): List<Server> = suspendCoroutine { continuation ->
-        val request = Request.Builder()
-            .url(API_URL)
-            .header("User-Agent", "FreeTunnel-Android")
-            .build()
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
-
-            override fun onResponse(call: Call, response: Response) {
-                val servers = try {
-                    response.use(::read)
-                } catch (e: IOException) {
-                    return continuation.resumeWithException(e)
-                }
-                continuation.resume(servers)
-            }
-        })
-    }
-
-    private fun read(response: Response): List<Server> {
-        if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-        val csv = response.body?.string().orEmpty()
+    override suspend fun fetchServers(): List<Server> {
+        val response = client.get(API_URL) { header(HttpHeaders.UserAgent, "FreeTunnel-Android") }
+        if (!response.status.isSuccess()) throw IOException("HTTP ${response.status.value}")
+        val csv = response.bodyAsText()
         // A captive portal answers 200 with HTML; don't report that as "no servers".
         if (!csv.startsWith(HEADER)) throw IOException("Unexpected response from the server list")
         return VpnGateCsvParser.parse(csv)

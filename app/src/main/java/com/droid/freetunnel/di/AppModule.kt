@@ -12,11 +12,11 @@ import com.droid.freetunnel.feature.servers.serversModule
 import com.droid.freetunnel.feature.settings.settingsModule
 import com.droid.freetunnel.provider.ServerProvider
 import com.droid.freetunnel.provider.vpngate.VpnGateServerProvider
-import okhttp3.OkHttpClient
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import java.util.concurrent.TimeUnit
 
 private val coreModule = module {
     singleOf(::AppPreferences)
@@ -26,10 +26,12 @@ private val coreModule = module {
 
 private val serverModule = module {
     single {
-        OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .build()
+        HttpClient(Android) {
+            engine {
+                connectTimeout = 15_000
+                socketTimeout = 30_000
+            }
+        }
     }
     // To change where servers come from, change this binding.
     singleOf(::VpnGateServerProvider) bind ServerProvider::class

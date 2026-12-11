@@ -1,11 +1,10 @@
 package com.droid.freetunnel.provider.vpngate
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
-import okhttp3.Protocol
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,19 +18,8 @@ class VpnGateServerProviderTest {
         "NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\n"
 
     /** Answers every request from memory, so no test touches the network. */
-    private fun provider(code: Int, body: String) = VpnGateServerProvider(
-        OkHttpClient.Builder().addInterceptor(
-            Interceptor { chain ->
-                Response.Builder()
-                    .request(chain.request())
-                    .protocol(Protocol.HTTP_1_1)
-                    .code(code)
-                    .message("")
-                    .body(body.toResponseBody())
-                    .build()
-            },
-        ).build(),
-    )
+    private fun provider(code: Int, body: String) =
+        VpnGateServerProvider(HttpClient(MockEngine { respond(body, HttpStatusCode.fromValue(code)) }))
 
     private suspend fun failureOf(provider: VpnGateServerProvider): Throwable? =
         runCatching { provider.fetchServers() }.exceptionOrNull()
@@ -56,10 +44,14 @@ class VpnGateServerProviderTest {
         assertTrue(failureOf(provider(200, "<html>Sign in to Wi-Fi</html>")) is IOException)
     }
 
+    @Test fun asksForTheListOverHttps() = runTest {
+        var url = ""
+        VpnGateServerProvider(HttpClient(MockEngine { url = it.url.toString(); respond("$header*\n") })).fetchServers()
+        assertEquals("https://www.vpngate.net/api/iphone/", url)
+    }
+
     @Test fun networkErrorFails() = runTest {
-        val offline = OkHttpClient.Builder()
-            .addInterceptor(Interceptor { throw IOException("offline") })
-            .build()
+        val offline = HttpClient(MockEngine { throw IOException("offline") })
         assertEquals("offline", failureOf(VpnGateServerProvider(offline))?.message)
     }
 }

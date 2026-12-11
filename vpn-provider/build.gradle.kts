@@ -14,8 +14,9 @@ kotlin {
 }
 
 dependencies {
-    // `api`: the app builds the OkHttpClient the provider takes.
-    api(libs.okhttp)
+    // `api`: the app builds the HttpClient (and picks its engine) that the provider takes.
+    api(libs.ktor.client.core)
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.kotlinx.coroutines.test)
 }

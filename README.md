@@ -35,7 +35,7 @@ University of Tsukuba.
 | DI | Koin |
 | Navigation | Navigation Compose with type-safe `@Serializable` routes |
 | Async | Kotlin Coroutines + Flow |
-| Networking | OkHttp |
+| Networking | Ktor client (Android engine) |
 | VPN engine | [ics-openvpn](https://github.com/schwabe/ics-openvpn) (OpenVPN for Android), GPL, as a git submodule |
 | Tests | JUnit4, Koin Test, hand-written fakes |
 | Build | Android Gradle Plugin 9, version catalog, minSdk 26, target/compile SDK 37 |

@@ -1,0 +1,142 @@
+# FreeTunnel
+
+A free, open-source (GPL-2.0) Android VPN client. It connects to the volunteer-run public
+relay servers of the **[VPN Gate](https://www.vpngate.net/) academic project**
+(University of Tsukuba, Japan) over OpenVPN.
+
+No account, no ads, no analytics, no trackers. The app fetches the public server list,
+lets you pick a server (or takes the fastest), and hands its OpenVPN profile to the
+embedded OpenVPN engine.
+
+> **Honest privacy note:** VPN Gate servers are run by volunteers. Most of them keep
+> connection logs, and the project keeps logs too. FreeTunnel helps you get around network
+> blocks and hides your IP from the sites you visit. It is **not** an anonymity tool;
+> use Tor for that. The app says this on first launch. See `PRIVACY.md`.
+
+FreeTunnel is an independent project. It is not affiliated with VPN Gate or the
+University of Tsukuba.
+
+## What it does
+
+- Fetches the live VPN Gate server list over HTTPS and parses each server's OpenVPN config
+- Server list with country, ping, search, filters and refresh
+- One-tap connect to the selected or fastest server, with cancel while connecting
+- Connected screen with status, duration, new IP and download/upload speed
+- Privacy disclosure shown before first use
+- The tunnel keeps running after the app is closed; the app picks up its state when reopened
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose + Material 3, single Activity, dark theme |
+| Architecture | Feature-based packages, MVVM, unidirectional data flow |
+| DI | Koin |
+| Navigation | Navigation Compose with type-safe `@Serializable` routes |
+| Async | Kotlin Coroutines + Flow |
+| Networking | OkHttp |
+| VPN engine | [ics-openvpn](https://github.com/schwabe/ics-openvpn) (OpenVPN for Android), GPL, as a git submodule |
+| Tests | JUnit4, Koin Test, hand-written fakes |
+| Build | Android Gradle Plugin 9, version catalog, minSdk 26, target/compile SDK 37 |
+
+### OpenVPN
+
+The engine is ics-openvpn, the code behind the "OpenVPN for Android" app. It is included
+unmodified as the `openvpn/` git submodule (tag v0.7.69). The `openvpn-lib/` module builds
+its `skeleton` flavour as a library (`:openvpn`): the OpenVPN 2 engine with OpenSSL, built
+natively with the NDK and CMake, with no UI and no OpenVPN 3.
+
+The app talks to the engine only through `core/vpn/OpenVpnController`:
+
+1. The VPN Gate config is parsed with the engine's `ConfigParser` into a `VpnProfile`
+   (custom options from the network are dropped).
+2. `VPNLaunchHelper.startOpenVpn` starts `OpenVPNService`, which runs OpenVPN in its own
+   `:openvpn` process.
+3. The engine's status and byte counts come back through `VpnStatus` and are turned into
+   UI state (`Disconnected`, `Connecting`, `Connected`, `Error`).
+
+Setup details are in `docs/OPENVPN_SETUP.md`.
+
+## Project structure
+
+```
+FreeTunnel/
+├── app/              The Android app (Compose UI, ViewModels, VPN controller)
+├── vpn-provider/     Pure Kotlin/JVM: the Server model and the VPN Gate implementation
+├── openvpn-lib/      Gradle library build of the engine (:openvpn)
+├── openvpn/          git submodule: schwabe/ics-openvpn
+├── docs/             OPENVPN_SETUP.md
+└── gradle/           libs.versions.toml (all dependency versions)
+```
+
+### `:vpn-provider` (`com.droid.freetunnel.provider`)
+
+```
+├── Server                 Provider-neutral server model
+├── ServerProvider         suspend fetchServers()
+└── vpngate/               VPN Gate CSV API client and parser
+```
+
+Everything VPN Gate-specific stays here. Swapping providers means one new
+`ServerProvider` and one Koin binding in `di/AppModule`.
+
+### `:app` (`com.droid.freetunnel`)
+
+```
+├── FreeTunnelApp          Application: starts Koin and the engine's status relay
+├── MainActivity           Single activity: theme + NavHost
+├── navigation/            App NavHost and bottom bar (Connect, Servers, Settings)
+├── di/                    AppModule: core + feature Koin modules
+├── core/
+│   ├── designsystem/      theme/ (Color, Type, Theme) and shared components/
+│   ├── vpn/               VpnController, OpenVpnController, ConnectionTracker, VpnSessionStore
+│   ├── servers/           ServerRepository (in-memory cache, sorting, refresh)
+│   ├── model/             SelectedServerStore
+│   └── datastore/         AppPreferences (onboarding accepted, selected server)
+└── feature/
+    ├── onboarding/        Privacy disclosure, first launch only
+    ├── home/              Power button, status, timer, speeds, selected server
+    ├── servers/           Server list, search, filters, refresh
+    └── settings/          Connection options, about, links
+```
+
+Each feature has the same layout: `ui/` (stateless `Screen` + `components/`),
+`viewmodel/` (`ViewModel` + `UiState`), `navigation/` (`Route` + type-safe destination)
+and one `<Name>Module.kt` Koin module. Features never import each other; shared code
+lives in `core/`.
+
+## Design
+
+Figma: https://www.figma.com/design/vcH5yereicmXfqoMuOrRi8
+
+Screens: privacy intro, home (disconnected / connected), server list, settings. Colors
+come from the Figma `Color` variables and match `core/designsystem/theme/Color.kt`.
+
+## Building
+
+```bash
+git clone --recurse-submodules https://github.com/rizzSheikh/FreeTunnel.git
+cd FreeTunnel
+./gradlew assembleDebug
+```
+
+Already cloned? Run `git submodule update --init --recursive`.
+
+You need JDK 17+, Android SDK 37, NDK 30.0.14904198 and CMake 3.22.1 (the engine builds
+OpenVPN and OpenSSL natively). Open the folder in the latest stable Android Studio.
+
+Tests (must pass before every commit):
+
+```bash
+./gradlew :vpn-provider:test :app:testDebugUnitTest
+```
+
+## License
+
+GPL-2.0. FreeTunnel embeds ics-openvpn, which is GPL-licensed, so the whole app is
+distributed under the GPL with its source published. See `LICENSE`.
+
+## Contributing
+
+See `CONTRIBUTING.md`. Issues and pull requests are welcome.

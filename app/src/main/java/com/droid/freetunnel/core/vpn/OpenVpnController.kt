@@ -44,19 +44,19 @@ class OpenVpnController(private val context: Context) :
     }
 
     override fun connect(server: Server) {
-        tracker.connect(server)
-        session.start(server)
-        try {
-            val profile = profileFor(server)
-            val problem = profile.checkProfile(context)
-            if (problem != EngineR.string.no_error_found) return tracker.fail(context.getString(problem))
-            ProfileManager.setTemporaryProfile(context, profile)
-            VPNLaunchHelper.startOpenVpn(profile, context, "user", true)
+        val profile = try {
+            profileFor(server)
         } catch (e: ConfigParser.ConfigParseError) {
-            tracker.fail(context.getString(R.string.vpn_bad_config))
+            return tracker.fail(context.getString(R.string.vpn_bad_config))
         } catch (e: IOException) {
-            tracker.fail(context.getString(R.string.vpn_bad_config))
+            return tracker.fail(context.getString(R.string.vpn_bad_config))
         }
+        tracker.connect(server, profile.uuidString)
+        session.start(server)
+        val problem = profile.checkProfile(context)
+        if (problem != EngineR.string.no_error_found) return tracker.fail(context.getString(problem))
+        ProfileManager.setTemporaryProfile(context, profile)
+        VPNLaunchHelper.startOpenVpn(profile, context, "user", true)
     }
 
     private fun profileFor(server: Server): VpnProfile {
@@ -81,6 +81,12 @@ class OpenVpnController(private val context: Context) :
     override fun disconnect() {
         tracker.disconnect()
         _traffic.value = Traffic()
+        stopEngine()
+    }
+
+    // Before the engine's management thread is up, stopVPN does nothing and returns false;
+    // updateState then asks again on the engine's next report.
+    private fun stopEngine() {
         ProfileManager.setConnectedVpnProfileDisconnected(context)
         val service = Intent(context, OpenVPNService::class.java).setAction(OpenVPNService.START_SERVICE)
         val connection = object : ServiceConnection {
@@ -99,12 +105,16 @@ class OpenVpnController(private val context: Context) :
     }
 
     override fun updateState(state: String, logmessage: String, localizedResId: Int, level: ConnectionStatus, intent: Intent?) {
-        if (level == ConnectionStatus.LEVEL_CONNECTED) session.markConnected()
-        tracker.onStatus(level, session.server, session.connectedSince)
+        when (level) {
+            ConnectionStatus.LEVEL_CONNECTED -> session.markConnected()
+            ConnectionStatus.LEVEL_NOTCONNECTED -> session.markDisconnected()
+            else -> Unit
+        }
+        if (tracker.onStatus(level, session.server, session.connectedSince)) stopEngine()
         if (level != ConnectionStatus.LEVEL_CONNECTED) _traffic.value = Traffic()
     }
 
-    override fun setConnectedVPN(uuid: String?) = Unit
+    override fun setConnectedVPN(uuid: String?) = tracker.onProfileStarted(uuid)
 
     override fun updateByteCount(`in`: Long, out: Long, diffIn: Long, diffOut: Long) {
         _traffic.value = Traffic(

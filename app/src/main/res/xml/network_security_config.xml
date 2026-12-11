@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- The VPN Gate CSV API is served over plain HTTP. Allow cleartext only for it.
-         The OpenVPN tunnel itself is encrypted and authenticated with the server's CA. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">www.vpngate.net</domain>
-    </domain-config>
+    <!-- The server list carries the OpenVPN configs (server address and CA): HTTPS only,
+         so nobody on the network can swap them. -->
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

@@ -45,7 +45,7 @@ class VpnGateServerProvider(private val client: OkHttpClient) : ServerProvider {
     }
 
     private companion object {
-        const val API_URL = "http://www.vpngate.net/api/iphone/"
+        const val API_URL = "https://www.vpngate.net/api/iphone/"
         const val HEADER = "*vpn_servers"
     }
 }

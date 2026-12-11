@@ -7,7 +7,10 @@ import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NOTCONNECTED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_START
+import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConnectionTrackerTest {
@@ -16,30 +19,36 @@ class ConnectionTrackerTest {
     private val tracker = ConnectionTracker("failed")
     private val state get() = tracker.state.value
 
-    private fun report(vararg levels: ConnectionStatus) = levels.forEach { tracker.onStatus(it, server, since = 7) }
+    private fun report(vararg levels: ConnectionStatus) = levels.map { tracker.onStatus(it, server, since = 7) }
+
+    private fun connect() {
+        tracker.connect(server, "new")
+        tracker.onProfileStarted("new")
+    }
 
     @Test fun connects() {
-        tracker.connect(server)
+        tracker.connect(server, "new")
         report(LEVEL_NOTCONNECTED) // left over from before
         assertEquals(VpnState.Connecting(server), state)
+        tracker.onProfileStarted("new")
         report(LEVEL_START, LEVEL_CONNECTING_NO_SERVER_REPLY_YET, LEVEL_CONNECTED)
         assertEquals(VpnState.Connected(server, 7), state)
     }
 
     @Test fun engineGivingUpIsAnError() {
-        tracker.connect(server)
+        connect()
         report(LEVEL_START, LEVEL_NOTCONNECTED)
         assertEquals(VpnState.Error("failed"), state)
     }
 
     @Test fun rejectedLoginStaysAnError() {
-        tracker.connect(server)
+        connect()
         report(LEVEL_START, LEVEL_AUTH_FAILED, LEVEL_NOTCONNECTED)
         assertEquals(VpnState.Error("failed"), state)
     }
 
     @Test fun disconnectingIgnoresLateReports() {
-        tracker.connect(server)
+        connect()
         report(LEVEL_START)
         tracker.disconnect()
         report(LEVEL_CONNECTING_NO_SERVER_REPLY_YET, LEVEL_NOTCONNECTED)
@@ -63,5 +72,44 @@ class ConnectionTrackerTest {
     @Test fun idleEngineMeansDisconnected() {
         report(LEVEL_NOTCONNECTED)
         assertEquals(VpnState.Disconnected, state)
+    }
+
+    @Test fun lateReportsFromTheOldSessionDontFailTheNewOne() {
+        report(LEVEL_CONNECTED)
+        tracker.disconnect()
+        tracker.connect(server, "new")
+        report(LEVEL_CONNECTING_SERVER_REPLIED, LEVEL_NOTCONNECTED) // the old engine winding down
+        assertEquals(VpnState.Connecting(server), state)
+        tracker.onProfileStarted("old")
+        report(LEVEL_NOTCONNECTED)
+        assertEquals(VpnState.Connecting(server), state)
+    }
+
+    @Test fun anEngineStillStartingAfterCancelIsStoppedAgain() {
+        connect()
+        tracker.disconnect()
+        assertEquals(listOf(true, true), report(LEVEL_START, LEVEL_CONNECTING_NO_SERVER_REPLY_YET))
+        assertEquals(VpnState.Disconnected, state)
+        assertEquals(listOf(false), report(LEVEL_NOTCONNECTED))
+    }
+
+    @Test fun aTunnelThatComesUpAfterCancelIsStopped() {
+        connect()
+        tracker.disconnect()
+        assertTrue(report(LEVEL_CONNECTED).single())
+        assertEquals(VpnState.Connected(server, 7), state) // shown until it really is down
+        report(LEVEL_NOTCONNECTED)
+        assertEquals(VpnState.Disconnected, state)
+    }
+
+    @Test fun aFailedLoginStopsTheEngine() {
+        connect()
+        assertEquals(listOf(true, true), report(LEVEL_AUTH_FAILED, LEVEL_CONNECTING_SERVER_REPLIED))
+        assertEquals(VpnState.Error("failed"), state)
+    }
+
+    @Test fun aNormalConnectionIsLeftRunning() {
+        connect()
+        assertFalse(report(LEVEL_START, LEVEL_CONNECTED).any { it })
     }
 }

@@ -65,3 +65,10 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
 }
+
+// build/ovpnassets is filled by the native build, so package the assets only after it has run.
+tasks.configureEach {
+    Regex("merge(Skeleton(?:Debug|Release))Assets").matchEntire(name)?.let {
+        dependsOn("externalNativeBuild${it.groupValues[1]}")
+    }
+}

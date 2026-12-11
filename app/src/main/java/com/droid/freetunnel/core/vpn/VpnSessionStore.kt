@@ -37,4 +37,9 @@ internal class VpnSessionStore(context: Context) {
     fun markConnected() {
         if (connectedSince == 0L) prefs.edit().putLong("since", System.currentTimeMillis()).apply()
     }
+
+    /** The tunnel is down: the next connection, however it starts, gets a fresh timer. */
+    fun markDisconnected() {
+        prefs.edit().remove("since").apply()
+    }
 }

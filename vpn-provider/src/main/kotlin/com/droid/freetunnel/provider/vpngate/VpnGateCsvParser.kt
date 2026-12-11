@@ -4,7 +4,7 @@ import com.droid.freetunnel.provider.Server
 import java.util.Base64
 
 /**
- * Parses the CSV served by http://www.vpngate.net/api/iphone/
+ * Parses the CSV served by https://www.vpngate.net/api/iphone/
  *
  * Format:
  *   *vpn_servers

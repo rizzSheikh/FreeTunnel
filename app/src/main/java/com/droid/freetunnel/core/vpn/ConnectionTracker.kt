@@ -12,15 +12,17 @@ internal class ConnectionTracker(private val failureMessage: String) {
     private val _state = MutableStateFlow<VpnState>(VpnState.Disconnected)
     val state: StateFlow<VpnState> = _state.asStateFlow()
 
-    // Between connect() and the engine's first report, "not connected" is old news.
+    // Until the engine starts the profile connect() asked for, its reports come from the old session.
     private var starting = false
+    private var expectedProfile: String? = null
 
-    // Between disconnect() and the engine stopping, "still connecting" is old news.
+    // Between disconnect() (or a failure) and the engine stopping, the engine should not be running.
     private var stopping = false
 
     @Synchronized
-    fun connect(server: Server) {
+    fun connect(server: Server, profileUuid: String) {
         starting = true
+        expectedProfile = profileUuid
         stopping = false
         _state.value = VpnState.Connecting(server)
     }
@@ -38,9 +40,19 @@ internal class ConnectionTracker(private val failureMessage: String) {
         _state.value = VpnState.Error(message)
     }
 
-    /** [server] is the one last connected to, and [since] when that connection came up. */
+    /** The engine began running the profile [uuid]. */
     @Synchronized
-    fun onStatus(level: ConnectionStatus, server: Server?, since: Long) {
+    fun onProfileStarted(uuid: String?) {
+        if (uuid != null && uuid == expectedProfile) starting = false
+    }
+
+    /**
+     * [server] is the one last connected to, and [since] when that connection came up.
+     * Returns true when the engine is running although the user doesn't want it to: stop it.
+     */
+    @Synchronized
+    fun onStatus(level: ConnectionStatus, server: Server?, since: Long): Boolean {
+        val unwanted = stopping
         when (level) {
             // Always shown, even after disconnect(): never claim to be off while the tunnel is up.
             ConnectionStatus.LEVEL_CONNECTED -> {
@@ -48,23 +60,28 @@ internal class ConnectionTracker(private val failureMessage: String) {
                 stopping = false
                 if (server != null) _state.value = VpnState.Connected(server, since)
             }
-            ConnectionStatus.LEVEL_NOTCONNECTED -> if (!starting) {
-                stopping = false
-                when (_state.value) {
-                    is VpnState.Connecting -> fail()
-                    is VpnState.Connected -> _state.value = VpnState.Disconnected
-                    else -> Unit
+            ConnectionStatus.LEVEL_NOTCONNECTED -> {
+                if (!starting) {
+                    stopping = false
+                    when (_state.value) {
+                        is VpnState.Connecting -> fail()
+                        is VpnState.Connected -> _state.value = VpnState.Disconnected
+                        else -> Unit
+                    }
                 }
+                return false
             }
             ConnectionStatus.LEVEL_AUTH_FAILED,
             ConnectionStatus.LEVEL_WAITING_FOR_USER_INPUT,
-            -> if (!stopping) fail()
-            ConnectionStatus.UNKNOWN_LEVEL -> Unit
-            // Starting, waiting for the server, no network or paused.
-            else -> if (!stopping && server != null) {
-                starting = false
-                _state.value = VpnState.Connecting(server)
+            -> {
+                if (!stopping) fail()
+                stopping = true
+                return true
             }
+            ConnectionStatus.UNKNOWN_LEVEL -> return false
+            // Starting, waiting for the server, no network or paused.
+            else -> if (!stopping && !starting && server != null) _state.value = VpnState.Connecting(server)
         }
+        return unwanted
     }
 }

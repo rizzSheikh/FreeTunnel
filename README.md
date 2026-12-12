@@ -16,6 +16,12 @@ embedded OpenVPN engine.
 FreeTunnel is an independent project. It is not affiliated with VPN Gate or the
 University of Tsukuba.
 
+## Download
+
+**[FreeTunnel 1.0.0 (APK, about 52 MB)](https://github.com/rizzSheikh/FreeTunnel/releases/download/v1.0.0/FreeTunnel-1.0.0.apk)**
+
+Android 8.0 or newer. Open the file on your phone and allow installs from that source when asked.
+
 ## Screens
 
 | First launch | Pick a server | Connect and disconnect | Settings |
@@ -127,6 +133,26 @@ git clone --recurse-submodules https://github.com/rizzSheikh/FreeTunnel.git
 cd FreeTunnel
 ./gradlew assembleDebug
 ```
+
+### Release APK
+
+Create a signing key once, and keep a backup of it outside the repo:
+
+```bash
+keytool -genkeypair -v -keystore freetunnel-release.jks -alias freetunnel \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Add `keystore.properties` in the project root (git ignores it and `*.jks`):
+
+```properties
+storeFile=freetunnel-release.jks
+storePassword=your-password
+keyAlias=freetunnel
+keyPassword=your-password
+```
+
+Then `./gradlew :app:assembleRelease` writes `app/build/outputs/apk/release/app-release.apk`.
 
 Already cloned? Run `git submodule update --init --recursive`.
 

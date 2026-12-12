@@ -1,3 +1,5 @@
 package com.droid.freetunnel.feature.settings.viewmodel
 
-data class SettingsUiState(val version: String = "0.1.0")
+import com.droid.freetunnel.BuildConfig
+
+data class SettingsUiState(val version: String = BuildConfig.VERSION_NAME)

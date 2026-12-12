@@ -48,8 +48,8 @@ fun HomeScreen(
             val (title, color) = when (state) {
                 is VpnState.Connected -> "Protected" to OG.Success
                 is VpnState.Connecting -> "Connecting…" to OG.Warning
-                is VpnState.Error -> "Connection failed" to OG.Danger
-                VpnState.Disconnected -> "Not protected" to OG.Danger
+                is VpnState.Error -> "Connection Failed" to OG.Danger
+                VpnState.Disconnected -> "Not Protected" to OG.Danger
             }
             Text(title, color = color, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             when (state) {

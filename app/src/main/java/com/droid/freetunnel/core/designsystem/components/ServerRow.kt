@@ -1,5 +1,7 @@
 package com.droid.freetunnel.core.designsystem.components
 
+import com.droid.freetunnel.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -50,7 +52,7 @@ fun ServerRow(
         }
         val pc = OG.pingColor(server.pingMs)
         Text(
-            server.pingMs?.let { "$it ms" } ?: "—",
+            server.pingMs?.let { stringResource(R.string.ping_ms, it) } ?: "—",
             color = pc, fontSize = 12.sp, fontWeight = FontWeight.Medium,
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(pc.copy(alpha = 0.15f))
                 .padding(horizontal = 10.dp, vertical = 4.dp),

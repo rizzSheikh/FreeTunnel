@@ -1,5 +1,7 @@
 package com.droid.freetunnel.navigation
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -44,10 +46,10 @@ import com.droid.freetunnel.feature.settings.navigation.navigateToSettings
 import com.droid.freetunnel.feature.settings.navigation.settingsDestination
 import org.koin.compose.koinInject
 
-private enum class Tab(val label: String, val title: String, val icon: ImageVector?, val destination: Any) {
-    Connect("Connect", "FreeTunnel", null /* the app logo */, HomeDestination),
-    Servers("Servers", "Servers", Icons.Outlined.Public, ServersDestination),
-    Settings("Settings", "Settings", Icons.Outlined.Settings, SettingsDestination),
+private enum class Tab(@StringRes val label: Int, @StringRes val title: Int, val icon: ImageVector?, val destination: Any) {
+    Connect(R.string.action_connect, R.string.app_name, null /* the app logo */, HomeDestination),
+    Servers(R.string.tab_servers, R.string.tab_servers, Icons.Outlined.Public, ServersDestination),
+    Settings(R.string.tab_settings, R.string.tab_settings, Icons.Outlined.Settings, SettingsDestination),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +65,7 @@ fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()
         containerColor = OG.Bg,
         topBar = {
             if (current != null) TopAppBar(
-                title = { Text(current.title, fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(current.title), fontWeight = FontWeight.SemiBold) },
                 actions = {
                     val entry = backStackEntry
                     if (current == Tab.Servers && entry != null) ServersRefreshAction(entry)
@@ -79,7 +81,7 @@ fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()
             ) {
                 Tab.entries.forEach { tab ->
                     val icon = tab.icon ?: ImageVector.vectorResource(R.drawable.ic_logo)
-                    NavItem(icon, tab.label, active = tab == current, onClick = { navController.openTab(tab) })
+                    NavItem(icon, stringResource(tab.label), active = tab == current, onClick = { navController.openTab(tab) })
                 }
             }
         },

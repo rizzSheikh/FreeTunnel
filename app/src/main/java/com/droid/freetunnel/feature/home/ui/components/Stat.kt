@@ -1,5 +1,7 @@
 package com.droid.freetunnel.feature.home.ui.components
 
+import com.droid.freetunnel.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -19,7 +21,7 @@ import com.droid.freetunnel.core.designsystem.theme.OG
 internal fun Stat(label: String, bps: Long, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(OG.Surface).padding(14.dp)) {
         Text(label, color = OG.TextMuted, fontSize = 12.sp)
-        Text("%.1f Mbps".format(bps / 1_000_000.0), color = OG.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.speed_mbps, bps / 1_000_000.0), color = OG.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

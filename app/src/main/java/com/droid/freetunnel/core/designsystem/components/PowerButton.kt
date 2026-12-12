@@ -1,5 +1,7 @@
 package com.droid.freetunnel.core.designsystem.components
 
+import com.droid.freetunnel.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -75,7 +77,7 @@ fun PowerButton(connected: Boolean, connecting: Boolean, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Filled.PowerSettingsNew, contentDescription = if (connected) "Disconnect" else "Connect",
+                Icons.Filled.PowerSettingsNew, contentDescription = stringResource(if (connected) R.string.action_disconnect else R.string.action_connect),
                 tint = iconTint, modifier = Modifier.size(48.dp),
             )
         }

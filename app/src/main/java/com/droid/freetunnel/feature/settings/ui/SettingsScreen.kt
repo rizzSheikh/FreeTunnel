@@ -26,14 +26,14 @@ import com.droid.freetunnel.feature.settings.ui.components.LinkRow
 @Composable
 fun SettingsScreen(state: SettingsUiState, onEvent: (SettingsUiEvent) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionLabel("Connection")
+        SectionLabel(stringResource(R.string.section_connection))
         SurfaceCard(Modifier.padding(vertical = 4.dp)) {
-            LinkRow(Icons.Outlined.Shield, "Always-on & kill switch", "System") { onEvent(SettingsUiEvent.OpenVpnSettings) }
+            LinkRow(Icons.Outlined.Shield, stringResource(R.string.always_on), stringResource(R.string.system)) { onEvent(SettingsUiEvent.OpenVpnSettings) }
         }
-        SectionLabel("About")
+        SectionLabel(stringResource(R.string.section_about))
         SurfaceCard(Modifier.padding(vertical = 4.dp)) {
-            LinkRow(Icons.Outlined.Info, "Privacy & server logs") { onEvent(SettingsUiEvent.OpenPrivacy) }
-            LinkRow(Icons.Outlined.Code, "Source code", "GitHub") { onEvent(SettingsUiEvent.OpenSourceCode) }
+            LinkRow(Icons.Outlined.Info, stringResource(R.string.privacy_logs)) { onEvent(SettingsUiEvent.OpenPrivacy) }
+            LinkRow(Icons.Outlined.Code, stringResource(R.string.source_code), stringResource(R.string.github)) { onEvent(SettingsUiEvent.OpenSourceCode) }
             LinkRow(
                 Icons.Outlined.Public,
                 stringResource(R.string.server_source_label),

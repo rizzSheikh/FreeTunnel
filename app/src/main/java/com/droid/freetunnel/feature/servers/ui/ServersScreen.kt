@@ -1,5 +1,6 @@
 package com.droid.freetunnel.feature.servers.ui
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.droid.freetunnel.core.designsystem.theme.FreeTunnelTheme
 import com.droid.freetunnel.provider.Server
@@ -36,19 +37,19 @@ fun ServersScreen(
         OutlinedTextField(
             value = ui.query, onValueChange = onSearch,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search country") },
+            placeholder = { Text(stringResource(R.string.search_country)) },
             leadingIcon = { Icon(Icons.Filled.Search, null) },
             singleLine = true, shape = RoundedCornerShape(14.dp),
         )
         val countries = ui.servers.map { it.countryName }.distinct().take(6)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = ui.query.isBlank(), onClick = { onSearch("") }, label = { Text("Fastest") })
+            FilterChip(selected = ui.query.isBlank(), onClick = { onSearch("") }, label = { Text(stringResource(R.string.fastest)) })
             countries.take(3).forEach { c ->
                 FilterChip(selected = ui.query == c, onClick = { onSearch(c) }, label = { Text(c) })
             }
         }
-        val ago = if (ui.updatedAt > 0) DateUtils.getRelativeTimeSpanString(ui.updatedAt) else "never"
-        Text("${ui.servers.size} servers · updated $ago", color = OG.TextMuted, fontSize = 12.sp)
+        val ago = if (ui.updatedAt > 0) DateUtils.getRelativeTimeSpanString(ui.updatedAt) else stringResource(R.string.never)
+        Text(pluralStringResource(R.plurals.servers_updated, ui.servers.size, ui.servers.size, ago), color = OG.TextMuted, fontSize = 12.sp)
 
         if (ui.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (ui.error != null) Row(verticalAlignment = Alignment.CenterVertically) {

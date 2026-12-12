@@ -46,10 +46,10 @@ fun HomeScreen(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val (title, color) = when (state) {
-                is VpnState.Connected -> "Protected" to OG.Success
-                is VpnState.Connecting -> "Connecting…" to OG.Warning
-                is VpnState.Error -> "Connection Failed" to OG.Danger
-                VpnState.Disconnected -> "Not Protected" to OG.Danger
+                is VpnState.Connected -> stringResource(R.string.status_protected) to OG.Success
+                is VpnState.Connecting -> stringResource(R.string.widget_connecting) to OG.Warning
+                is VpnState.Error -> stringResource(R.string.status_failed) to OG.Danger
+                VpnState.Disconnected -> stringResource(R.string.status_not_protected) to OG.Danger
             }
             Text(title, color = color, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             when (state) {
@@ -63,21 +63,21 @@ fun HomeScreen(
 
         if (connected) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat("Download", ui.traffic.downBps, Modifier.weight(1f))
-                Stat("Upload", ui.traffic.upBps, Modifier.weight(1f))
+                Stat(stringResource(R.string.download), ui.traffic.downBps, Modifier.weight(1f))
+                Stat(stringResource(R.string.upload), ui.traffic.upBps, Modifier.weight(1f))
             }
         } else {
-            Text(if (connecting) "Tap to cancel" else "Tap to connect", color = OG.TextMuted, fontSize = 14.sp)
+            Text(stringResource(if (connecting) R.string.tap_to_cancel else R.string.tap_to_connect), color = OG.TextMuted, fontSize = 14.sp)
         }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!connected) SectionLabel("Selected server")
+            if (!connected) SectionLabel(stringResource(R.string.selected_server))
             val selected = ui.selected
             when {
                 selected != null -> ServerRow(
                     selected,
-                    title = if (ui.isFastest) "${selected.countryName} · Fastest" else selected.countryName,
-                    subtitle = if (connected) "New IP: ${selected.ip}" else selected.host,
+                    title = if (ui.isFastest) stringResource(R.string.server_fastest, selected.countryName) else selected.countryName,
+                    subtitle = if (connected) stringResource(R.string.new_ip, selected.ip) else selected.host,
                     onClick = if (connected) null else onPickServer,
                 )
                 ui.loading -> Box(Modifier.fillMaxWidth().height(72.dp), Alignment.Center) { CircularProgressIndicator() }
@@ -90,8 +90,8 @@ fun HomeScreen(
             }
         }
 
-        if (connected || connecting) PrimaryButton("Disconnect", onDisconnect, color = OG.Danger)
-        else PrimaryButton("Connect", onConnect, enabled = ui.selected != null)
+        if (connected || connecting) PrimaryButton(stringResource(R.string.action_disconnect), onDisconnect, color = OG.Danger)
+        else PrimaryButton(stringResource(R.string.action_connect), onConnect, enabled = ui.selected != null)
     }
 }
 

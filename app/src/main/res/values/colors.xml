@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mirrors color/bg and color/tint/primary-18 for XML (splash screen). -->
+    <!-- Mirrors theme colors for XML (splash screen, shortcut icons). -->
     <color name="bg">#0B1220</color>
+    <color name="primary">#4F7CFF</color>
     <color name="primary_tint_18">#2E4F7CFF</color>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>

@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.ktor.client.android)
+    implementation(libs.androidx.glance.appwidget)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

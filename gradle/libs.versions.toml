@@ -11,6 +11,7 @@ kotlin = "2.2.10"
 composeBom = "2026.02.01"
 materialIconsExtended = "1.7.8"
 coroutines = "1.9.0"
+glance = "1.2.0"
 ktor = "3.6.2"
 koinBom = "4.2.1"
 navigationCompose = "2.10.0"
@@ -44,6 +45,9 @@ ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref =
 # Navigation (type-safe routes with @Serializable)
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+
+# Home screen widget
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 
 # Koin (dependency injection) - versions come from the BOM
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }

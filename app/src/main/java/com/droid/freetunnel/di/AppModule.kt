@@ -7,7 +7,9 @@ import com.droid.freetunnel.core.notification.VpnNotificationHook
 import com.droid.freetunnel.core.servers.CachingServerRepository
 import com.droid.freetunnel.core.servers.ServerRepository
 import com.droid.freetunnel.core.vpn.OpenVpnController
+import com.droid.freetunnel.core.vpn.VpnCommands
 import com.droid.freetunnel.core.vpn.VpnController
+import com.droid.freetunnel.core.widget.WidgetStateStore
 import com.droid.freetunnel.feature.home.homeModule
 import com.droid.freetunnel.feature.onboarding.onboardingModule
 import com.droid.freetunnel.feature.servers.serversModule
@@ -25,6 +27,8 @@ private val coreModule = module {
     singleOf(::SelectedServerStore)
     singleOf(::OpenVpnController) bind VpnController::class
     singleOf(::AppNotifier)
+    singleOf(::VpnCommands)
+    singleOf(::WidgetStateStore)
     singleOf(::VpnNotificationHook)
 }
 

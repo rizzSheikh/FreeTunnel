@@ -34,4 +34,10 @@
     <string name="notification_last_server">Last server: %1$s</string>
     <string name="action_connect">Connect</string>
     <string name="action_disconnect">Disconnect</string>
+
+    <string name="widget_label">VPN connection</string>
+    <string name="widget_description">Shows the VPN state and connects or disconnects.</string>
+    <string name="widget_disconnected">Disconnected</string>
+    <string name="widget_connecting">Connecting…</string>
+    <string name="widget_connected">Connected</string>
 </resources>

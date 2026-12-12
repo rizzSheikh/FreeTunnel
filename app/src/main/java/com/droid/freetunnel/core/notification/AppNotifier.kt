@@ -39,14 +39,8 @@ class AppNotifier(private val context: Context) {
 
     private fun Context.getString(text: AppNotification.Text) = getString(text.res, text.arg)
 
-    private fun openApp() = PendingIntent.getActivity(
-        context,
-        0,
-        // Bring the running app forward instead of stacking a second copy on it.
-        Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        PendingIntent.FLAG_IMMUTABLE,
-    )
+    private fun openApp() =
+        PendingIntent.getActivity(context, 0, openAppIntent(context), PendingIntent.FLAG_IMMUTABLE)
 
     // Without the VPN permission only the app can ask for it, and a receiver may not open the app.
     private fun intentFor(action: NotificationAction): PendingIntent =
@@ -57,3 +51,7 @@ class AppNotifier(private val context: Context) {
             PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
         }
 }
+
+/** Bring the running app forward instead of stacking a second copy on it. */
+internal fun openAppIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

@@ -5,6 +5,7 @@ import de.blinkt.openvpn.core.ConnectionStatus
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_AUTH_FAILED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET
+import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NONETWORK
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NOTCONNECTED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_START
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED
@@ -106,6 +107,19 @@ class ConnectionTrackerTest {
         connect()
         assertEquals(listOf(true, true), report(LEVEL_AUTH_FAILED, LEVEL_CONNECTING_SERVER_REPLIED))
         assertEquals(VpnState.Error("failed"), state)
+    }
+
+    @Test fun noNetworkAfterTheEngineStoppedIsNotAConnection() {
+        connect()
+        report(LEVEL_START, LEVEL_NONETWORK)
+        tracker.disconnect()
+        report(LEVEL_NOTCONNECTED, LEVEL_NONETWORK)
+        assertEquals(VpnState.Disconnected, state)
+    }
+
+    @Test fun picksUpATunnelThatIsWaitingForANetwork() {
+        report(LEVEL_NONETWORK)
+        assertEquals(VpnState.Connecting(server), state)
     }
 
     @Test fun aNormalConnectionIsLeftRunning() {

@@ -19,11 +19,15 @@ internal class ConnectionTracker(private val failureMessage: String) {
     // Between disconnect() (or a failure) and the engine stopping, the engine should not be running.
     private var stopping = false
 
+    // A stopped engine's network watcher can still report "no network" once.
+    private var engineStopped = false
+
     @Synchronized
     fun connect(server: Server, profileUuid: String) {
         starting = true
         expectedProfile = profileUuid
         stopping = false
+        engineStopped = false
         _state.value = VpnState.Connecting(server)
     }
 
@@ -53,6 +57,8 @@ internal class ConnectionTracker(private val failureMessage: String) {
     @Synchronized
     fun onStatus(level: ConnectionStatus, server: Server?, since: Long): Boolean {
         val unwanted = stopping
+        if (level == ConnectionStatus.LEVEL_NONETWORK && engineStopped) return false
+        engineStopped = level == ConnectionStatus.LEVEL_NOTCONNECTED
         when (level) {
             // Always shown, even after disconnect(): never claim to be off while the tunnel is up.
             ConnectionStatus.LEVEL_CONNECTED -> {

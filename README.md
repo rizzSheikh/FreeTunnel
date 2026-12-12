@@ -16,6 +16,12 @@ embedded OpenVPN engine.
 FreeTunnel is an independent project. It is not affiliated with VPN Gate or the
 University of Tsukuba.
 
+## Screens
+
+| First launch | Pick a server | Connect and disconnect | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/media/onboarding.gif" width="200" alt="Privacy disclosure, then the home screen"> | <img src="docs/media/servers.gif" width="200" alt="Scrolling, filtering, searching and picking a server"> | <img src="docs/media/connect.gif" width="200" alt="Connecting with an amber pulse, connected in green, then disconnecting"> | <img src="docs/media/settings.gif" width="200" alt="Settings screen"> |
+
 ## What it does
 
 - Fetches the live VPN Gate server list over HTTPS and parses each server's OpenVPN config

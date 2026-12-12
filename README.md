@@ -138,6 +138,17 @@ Tests (must pass before every commit):
 ./gradlew :vpn-provider:test :app:testDebugUnitTest
 ```
 
+End-to-end UI tests (Compose testing, on an unlocked phone or emulator). They use a fake
+server list and a fake tunnel, so no network or real VPN is involved:
+
+```bash
+./gradlew :app:installDebug :app:installDebugAndroidTest
+adb shell am instrument -w com.droid.freetunnel.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+`./gradlew :app:connectedDebugAndroidTest` also works, but uninstalls the app afterwards.
+The tests allow the VPN and notification permissions for the app on that device.
+
 ## License
 
 GPL-2.0. FreeTunnel embeds ics-openvpn, which is GPL-licensed, so the whole app is

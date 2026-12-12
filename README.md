@@ -18,7 +18,7 @@ University of Tsukuba.
 
 ## Download
 
-**[FreeTunnel 1.0.0 (APK, about 52 MB)](https://github.com/rizzSheikh/FreeTunnel/releases/download/v1.0.0/FreeTunnel-1.0.0.apk)**
+**[FreeTunnel 1.0.0 (APK, about 40 MB)](https://github.com/rizzSheikh/FreeTunnel/releases/download/v1.0.0/FreeTunnel-1.0.0.apk)**
 
 Android 8.0 or newer. Open the file on your phone and allow installs from that source when asked.
 

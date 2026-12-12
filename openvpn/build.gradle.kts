@@ -63,6 +63,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        consumerProguardFiles("consumer-rules.keep")
     }
 
     // Upstream code checks BuildConfig.FLAVOR for "skeleton".

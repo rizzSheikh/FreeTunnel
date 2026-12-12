@@ -4,3 +4,7 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
+
+# WorkManager (used by the Glance widget) creates its Room database by reflection;
+# without this the release build crashes on launch.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

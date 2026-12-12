@@ -40,10 +40,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
-            // shortcut: no R8, shrinking only some packages crashed on launch. To cut the APK size,
-            // enable it for everything with keep rules and test the release build on a device.
+            // All packages: limiting R8 to some of them crashed the app on launch.
+            // Test a release build on a device after changing this or a dependency.
             optimization {
-                enable = false
+                enable = true
             }
         }
     }

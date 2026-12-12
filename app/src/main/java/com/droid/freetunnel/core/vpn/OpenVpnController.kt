@@ -63,7 +63,7 @@ class OpenVpnController(private val context: Context) :
         val parser = ConfigParser()
         parser.parseConfig(StringReader(server.openVpnConfig))
         return parser.convertProfile().apply {
-            mName = server.host
+            mName = server.countryName.ifBlank { server.host } // shown in the notification
             mProfileCreator = context.packageName
             // Give up on a dead server instead of retrying forever.
             mConnectRetryMax = "1"

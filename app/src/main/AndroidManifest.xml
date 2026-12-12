@@ -30,6 +30,10 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".core.notification.VpnActionReceiver"
+            android:exported="false" />
+
         <!-- The VPN engine opens this class name when its notification is tapped. -->
         <activity-alias
             android:name=".activities.MainActivity"

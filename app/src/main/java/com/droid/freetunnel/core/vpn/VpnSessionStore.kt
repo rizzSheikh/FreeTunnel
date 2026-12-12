@@ -16,7 +16,7 @@ internal class VpnSessionStore(context: Context) {
                 pingMs = prefs.getInt("ping", -1).takeIf { it >= 0 },
                 countryName = prefs.getString("countryName", "").orEmpty(),
                 countryCode = prefs.getString("countryCode", "").orEmpty(),
-                openVpnConfig = "", // the engine keeps its own copy
+                openVpnConfig = prefs.getString("config", "").orEmpty(), // to reconnect from the notification
             )
         }
 
@@ -29,6 +29,7 @@ internal class VpnSessionStore(context: Context) {
             .putInt("ping", server.pingMs ?: -1)
             .putString("countryName", server.countryName)
             .putString("countryCode", server.countryCode)
+            .putString("config", server.openVpnConfig)
             .remove("since")
             .apply()
     }

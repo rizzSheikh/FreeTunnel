@@ -25,4 +25,13 @@
 
     <string name="vpn_failed">Couldn\'t connect. Try another server.</string>
     <string name="vpn_bad_config">This server\'s configuration is not usable. Try another one.</string>
+
+    <string name="channel_vpn">VPN status</string>
+    <string name="notification_connecting">Connecting to %1$s</string>
+    <string name="notification_starting">Connecting…</string>
+    <string name="notification_connected">Connected to %1$s</string>
+    <string name="notification_disconnected">VPN disconnected</string>
+    <string name="notification_last_server">Last server: %1$s</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
 </resources>

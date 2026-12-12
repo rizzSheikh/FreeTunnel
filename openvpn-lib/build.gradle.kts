@@ -10,6 +10,50 @@ val upstream = "../openvpn/main"
 // "build/intermediates/cmake/.*skeleton.*/", which AGP's default layout no longer does.
 layout.buildDirectory = file("build/intermediates/cmake/skeleton")
 
+// The one change to the engine: it lets the app build the notification (see NotificationHook).
+// Applied to a copy, so the submodule stays untouched. Fails the build if upstream code moves.
+abstract class PatchEngine : DefaultTask() {
+    @get:InputFile
+    abstract val source: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun patch() {
+        var code = source.get().asFile.readText()
+        fun replace(old: String, new: String) {
+            check(code.split(old).size == 2) { "Engine patch no longer applies: $old" }
+            code = code.replace(old, new)
+        }
+        replace(
+            "mNotificationManager.notify(notificationId, notification);\n\n        startForeground(",
+            "if (NotificationHook.INSTALLED[0] != null)\n" +
+                "            notification = NotificationHook.INSTALLED[0].build(\n" +
+                "                    this, status, mProfile == null ? null : mProfile.mName, notification);\n\n" +
+                "        mNotificationManager.notify(notificationId, notification);\n\n        startForeground(",
+        )
+        // The app may be showing its own notification, so always go to the foreground.
+        replace("|| (!foregroundNotificationVisible())", "|| true")
+        val file = output.file("de/blinkt/openvpn/core/OpenVPNService.java").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText("// Modified by FreeTunnel at build time, see openvpn-lib/build.gradle.kts.\n$code")
+    }
+}
+
+val engineService = file("$upstream/src/main/java/de/blinkt/openvpn/core/OpenVPNService.java")
+val patchEngine = tasks.register<PatchEngine>("patchEngine") {
+    source = engineService
+    output = layout.buildDirectory.dir("patched-engine")
+}
+androidComponents {
+    onVariants { it.sources.java?.addGeneratedSourceDirectory(patchEngine, PatchEngine::output) }
+}
+tasks.withType<JavaCompile>().configureEach {
+    val replaced = engineService // a local: the configuration cache can't store the script
+    exclude { it.file == replaced }
+}
+
 android {
     namespace = "de.blinkt.openvpn"
     compileSdk {
@@ -32,7 +76,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.directories.addAll(listOf("$upstream/src/main/java", "$upstream/src/skeleton/java"))
+            java.directories.addAll(listOf("$upstream/src/main/java", "$upstream/src/skeleton/java", "src/main/java"))
             kotlin.directories.addAll(listOf("$upstream/src/main/java", "$upstream/src/skeleton/java"))
             aidl.directories.add("$upstream/src/main/aidl")
             res.directories.addAll(listOf("$upstream/src/main/res", "$upstream/src/skeleton/res"))

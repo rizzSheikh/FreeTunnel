@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app logo for single-color use; Icon() tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -9,4 +11,7 @@
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#3DDC97"
+        android:pathData="M8.8,15.5V11A3.2,3.2 0,0 1,15.2 11V15.5Z" />
 </vector>

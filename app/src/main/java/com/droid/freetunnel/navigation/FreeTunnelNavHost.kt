@@ -13,13 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.droid.freetunnel.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -43,8 +44,8 @@ import com.droid.freetunnel.feature.settings.navigation.navigateToSettings
 import com.droid.freetunnel.feature.settings.navigation.settingsDestination
 import org.koin.compose.koinInject
 
-private enum class Tab(val label: String, val title: String, val icon: ImageVector, val destination: Any) {
-    Connect("Connect", "FreeTunnel", Icons.Outlined.Shield, HomeDestination),
+private enum class Tab(val label: String, val title: String, val icon: ImageVector?, val destination: Any) {
+    Connect("Connect", "FreeTunnel", null /* the app logo */, HomeDestination),
     Servers("Servers", "Servers", Icons.Outlined.Public, ServersDestination),
     Settings("Settings", "Settings", Icons.Outlined.Settings, SettingsDestination),
 }
@@ -77,7 +78,8 @@ fun FreeTunnelNavHost(navController: NavHostController = rememberNavController()
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 Tab.entries.forEach { tab ->
-                    NavItem(tab.icon, tab.label, active = tab == current, onClick = { navController.openTab(tab) })
+                    val icon = tab.icon ?: ImageVector.vectorResource(R.drawable.ic_logo)
+                    NavItem(icon, tab.label, active = tab == current, onClick = { navController.openTab(tab) })
                 }
             }
         },

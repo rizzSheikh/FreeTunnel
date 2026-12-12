@@ -43,7 +43,7 @@ fun OnboardingScreen(onEvent: (OnboardingUiEvent) -> Unit) {
             Box(
                 Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(OG.PrimaryTint18),
                 contentAlignment = Alignment.Center,
-            ) { Image(painterResource(R.drawable.ic_shield), contentDescription = null, Modifier.size(36.dp)) }
+            ) { Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, Modifier.size(72.dp)) }
 
             Text(
                 stringResource(R.string.onboarding_title), color = OG.Text, fontSize = 26.sp,

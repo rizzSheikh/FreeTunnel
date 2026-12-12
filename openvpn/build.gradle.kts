@@ -1,10 +1,10 @@
-// Builds the ics-openvpn submodule (openvpn/) as a library, without editing it.
+// Everything OpenVPN: the ics-openvpn submodule (upstream/, built as is) and the app's adapter (src/).
 // Only its "skeleton" flavour: the OpenVPN 2 engine with no UI and no OpenVPN 3 (so no SWIG).
 plugins {
     alias(libs.plugins.android.library)
 }
 
-val upstream = "../openvpn/main"
+val upstream = "upstream/main"
 
 // Upstream's CMakeLists skips OpenVPN 3 only if the native output path matches
 // "build/intermediates/cmake/.*skeleton.*/", which AGP's default layout no longer does.
@@ -37,7 +37,7 @@ abstract class PatchEngine : DefaultTask() {
         replace("|| (!foregroundNotificationVisible())", "|| true")
         val file = output.file("de/blinkt/openvpn/core/OpenVPNService.java").get().asFile
         file.parentFile.mkdirs()
-        file.writeText("// Modified by FreeTunnel at build time, see openvpn-lib/build.gradle.kts.\n$code")
+        file.writeText("// Modified by FreeTunnel at build time, see openvpn/build.gradle.kts.\n$code")
     }
 }
 
@@ -107,7 +107,10 @@ android {
 }
 
 dependencies {
+    api(project(":vpn-provider")) // VpnController exposes Server
+    api(libs.kotlinx.coroutines.android) // and StateFlow
     implementation(libs.androidx.core.ktx)
+    testImplementation(libs.junit)
 }
 
 // build/ovpnassets is filled by the native build, so package the assets only after it has run.

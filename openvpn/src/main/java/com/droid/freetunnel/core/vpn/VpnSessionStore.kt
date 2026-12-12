@@ -4,7 +4,7 @@ import android.content.Context
 import com.droid.freetunnel.provider.Server
 
 /** Remembers what the tunnel is connected to, because it keeps running after the app is closed. */
-internal class VpnSessionStore(context: Context) {
+class VpnSessionStore(context: Context) {
     private val prefs = context.getSharedPreferences("vpn_session", Context.MODE_PRIVATE)
 
     val server: Server?

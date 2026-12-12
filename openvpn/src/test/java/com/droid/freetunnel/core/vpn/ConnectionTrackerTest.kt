@@ -1,6 +1,6 @@
 package com.droid.freetunnel.core.vpn
 
-import com.droid.freetunnel.server
+import com.droid.freetunnel.provider.Server
 import de.blinkt.openvpn.core.ConnectionStatus
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_AUTH_FAILED
 import de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTED
@@ -16,7 +16,7 @@ import org.junit.Test
 
 class ConnectionTrackerTest {
 
-    private val server = server("a")
+    private val server = Server("a", "", 10, "Japan", "JP", "")
     private val tracker = ConnectionTracker("failed")
     private val state get() = tracker.state.value
 

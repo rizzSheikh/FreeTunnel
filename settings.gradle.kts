@@ -25,6 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "FreeTunnel"
 include(":app")
 include(":vpn-provider")
-// ics-openvpn: our build file over the untouched submodule in openvpn/.
 include(":openvpn")
-project(":openvpn").projectDir = file("openvpn-lib")

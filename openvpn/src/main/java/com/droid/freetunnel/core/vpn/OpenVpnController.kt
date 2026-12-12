@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
 import android.os.RemoteException
-import com.droid.freetunnel.R
 import com.droid.freetunnel.provider.Server
 import de.blinkt.openvpn.VpnProfile
 import de.blinkt.openvpn.core.ConfigParser
@@ -21,11 +20,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.IOException
 import java.io.StringReader
-import de.blinkt.openvpn.R as EngineR
+import de.blinkt.openvpn.R
 
 /**
  * [VpnController] on the ics-openvpn engine. The tunnel runs in the ":openvpn" process and
- * outlives the UI; FreeTunnelApp relays its status into [VpnStatus].
+ * outlives the UI; the app's Application class relays its status into [VpnStatus].
  * The caller must hold the VPN permission (VpnService.prepare) before [connect].
  */
 class OpenVpnController(private val context: Context) :
@@ -54,7 +53,7 @@ class OpenVpnController(private val context: Context) :
         tracker.connect(server, profile.uuidString)
         session.start(server)
         val problem = profile.checkProfile(context)
-        if (problem != EngineR.string.no_error_found) return tracker.fail(context.getString(problem))
+        if (problem != R.string.no_error_found) return tracker.fail(context.getString(problem))
         ProfileManager.setTemporaryProfile(context, profile)
         VPNLaunchHelper.startOpenVpn(profile, context, "user", true)
     }

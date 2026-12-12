@@ -49,11 +49,12 @@ University of Tsukuba.
 ### OpenVPN
 
 The engine is ics-openvpn, the code behind the "OpenVPN for Android" app. It is included
-unmodified as the `openvpn/` git submodule (tag v0.7.69). The `openvpn-lib/` module builds
+unmodified as the `openvpn/upstream/` git submodule (tag v0.7.69). The `openvpn/` module builds
 its `skeleton` flavour as a library (`:openvpn`): the OpenVPN 2 engine with OpenSSL, built
 natively with the NDK and CMake, with no UI and no OpenVPN 3.
 
-The app talks to the engine only through `core/vpn/OpenVpnController`:
+The app talks to the engine only through `OpenVpnController`
+(package `core.vpn`, in the `:openvpn` module):
 
 1. The VPN Gate config is parsed with the engine's `ConfigParser` into a `VpnProfile`
    (custom options from the network are dropped).
@@ -68,10 +69,10 @@ Setup details are in `docs/OPENVPN_SETUP.md`.
 
 ```
 FreeTunnel/
-├── app/              The Android app (Compose UI, ViewModels, VPN controller)
+├── app/              The Android app (Compose UI, ViewModels, notification, widget)
 ├── vpn-provider/     Pure Kotlin/JVM: the Server model and the VPN Gate implementation
-├── openvpn-lib/      Gradle library build of the engine (:openvpn)
-├── openvpn/          git submodule: schwabe/ics-openvpn
+├── openvpn/          :openvpn module: VpnController, its OpenVPN implementation, engine build
+│   └── upstream/     git submodule: schwabe/ics-openvpn
 ├── docs/             OPENVPN_SETUP.md
 └── gradle/           libs.versions.toml (all dependency versions)
 ```
@@ -135,7 +136,7 @@ OpenVPN and OpenSSL natively). Open the folder in the latest stable Android Stud
 Tests (must pass before every commit):
 
 ```bash
-./gradlew :vpn-provider:test :app:testDebugUnitTest
+./gradlew :vpn-provider:test :openvpn:testSkeletonDebugUnitTest :app:testDebugUnitTest
 ```
 
 End-to-end UI tests (Compose testing, on an unlocked phone or emulator). They use a fake

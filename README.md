@@ -134,26 +134,6 @@ cd FreeTunnel
 ./gradlew assembleDebug
 ```
 
-### Release APK
-
-Create a signing key once, and keep a backup of it outside the repo:
-
-```bash
-keytool -genkeypair -v -keystore freetunnel-release.jks -alias freetunnel \
-  -keyalg RSA -keysize 4096 -validity 10000
-```
-
-Add `keystore.properties` in the project root (git ignores it and `*.jks`):
-
-```properties
-storeFile=freetunnel-release.jks
-storePassword=your-password
-keyAlias=freetunnel
-keyPassword=your-password
-```
-
-Then `./gradlew :app:assembleRelease` writes `app/build/outputs/apk/release/app-release.apk`.
-
 Already cloned? Run `git submodule update --init --recursive`.
 
 You need JDK 17+, Android SDK 37, NDK 30.0.14904198 and CMake 3.22.1 (the engine builds
